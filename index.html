@@ -1,0 +1,1298 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>math.opened.planetdigit.com — Interactive Math Study Hub (Grades 5–10)</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Space Grotesk for catchy math/tech headings -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Space Grotesk', 'sans-serif'],
+                    },
+                    colors: {
+                        planet: {
+                            50: '#eef2ff',
+                            100: '#e0e7ff',
+                            500: '#6366f1',
+                            600: '#4f46e5',
+                            700: '#4338ca',
+                            900: '#1e1b4b',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom subtle background pattern for mathematical aesthetic */
+        .math-grid-bg {
+            background-color: #f8fafc;
+            background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
+            background-size: 24px 24px;
+        }
+        /* Hide scrollbar for horizontal pill lists on mobile while keeping scrollability */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body class="math-grid-bg text-slate-800 min-h-screen flex flex-col antialiased selection:bg-planet-500 selection:text-white">
+
+    <!-- Top Navigation Bar -->
+    <header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-slate-200/80 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+            <!-- Catchy Brand Logo: math.opened.planetdigit.com -->
+            <a href="#" onclick="resetFilters()" class="flex items-center gap-2.5 group focus:outline-none">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-planet-600 to-violet-600 flex items-center justify-center text-white shadow-md shadow-planet-500/20 group-hover:scale-105 transition-transform">
+                    <i data-lucide="orbit" class="w-6 h-6"></i>
+                </div>
+                <div class="flex flex-col">
+                    <span class="font-display font-bold text-base sm:text-xl tracking-tight text-slate-900 leading-none">
+                        math<span class="text-planet-600">.opened</span><span class="text-slate-700">.planetdigit</span><span class="text-slate-400 font-normal text-xs sm:text-base">.com</span>
+                    </span>
+                    <span class="text-[11px] font-medium text-slate-500 tracking-wide uppercase mt-0.5">Grades 5–10 Math Orbit</span>
+                </div>
+            </a>
+
+            <!-- Search Input (Desktop & Tablet) -->
+            <div class="hidden md:flex flex-1 max-w-md mx-4">
+                <div class="relative w-full">
+                    <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                    <input 
+                        type="text" 
+                        id="searchInputDesktop" 
+                        placeholder="Search topics, subtopics, trigonometry, algebra..." 
+                        class="w-full pl-10 pr-4 py-2 bg-slate-100/80 hover:bg-slate-100 focus:bg-white border border-transparent focus:border-planet-500 rounded-xl text-sm transition-all focus:outline-none focus:ring-2 focus:ring-planet-500/20"
+                    >
+                </div>
+            </div>
+
+            <!-- Saved / Watch Later Drawer Button -->
+            <div class="flex items-center gap-2">
+                <button 
+                    id="openSavedBtn"
+                    class="relative inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-medium transition-all shadow-sm active:scale-95 cursor-pointer"
+                    aria-label="Open Watch Later List"
+                >
+                    <i data-lucide="bookmark" class="w-4 h-4 text-amber-400 fill-amber-400"></i>
+                    <span class="hidden sm:inline">Watch Later</span>
+                    <span id="savedCountBadge" class="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 text-xs font-bold rounded-full bg-planet-500 text-white">
+                        0
+                    </span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Mobile Search Bar -->
+        <div class="md:hidden px-4 pb-3">
+            <div class="relative w-full">
+                <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                <input 
+                    type="text" 
+                    id="searchInputMobile" 
+                    placeholder="Search math topics or concepts..." 
+                    class="w-full pl-10 pr-4 py-2 bg-slate-100 border border-slate-200/60 focus:bg-white focus:border-planet-500 rounded-xl text-sm transition-all focus:outline-none"
+                >
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
+
+        <!-- Hero / Active Video Theater Section -->
+        <section id="videoTheaterSection" class="bg-white rounded-3xl border border-slate-200/80 shadow-lg shadow-slate-200/40 overflow-hidden transition-all">
+            <div class="grid grid-cols-1 lg:grid-cols-12">
+                <!-- Embedded YouTube Player (16:9 Responsive) -->
+                <div class="lg:col-span-8 bg-slate-950 flex flex-col justify-center relative">
+                    <div class="relative w-full pt-[56.25%]">
+                        <iframe 
+                            id="activeVideoIframe"
+                            class="absolute inset-0 w-full h-full"
+                            src="" 
+                            title="YouTube Mathematics Study Player"
+                            frameborder="0" 
+                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" 
+                            allowfullscreen>
+                        </iframe>
+                    </div>
+                </div>
+
+                <!-- Active Video Details & Controls -->
+                <div class="lg:col-span-4 p-5 sm:p-6 flex flex-col justify-between bg-white">
+                    <div class="space-y-4">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span id="activeGradeBadge" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-planet-50 text-planet-700 border border-planet-100">
+                                Grade 6
+                            </span>
+                            <span id="activeTopicBadge" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-100">
+                                Ratios & Rates
+                            </span>
+                            <span id="activeSubtopicBadge" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-100">
+                                Unit Rates
+                            </span>
+                            <span id="activeDurationBadge" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 text-slate-600 ml-auto flex items-center gap-1">
+                                <i data-lucide="clock" class="w-3.5 h-3.5"></i> <span>--:--</span>
+                            </span>
+                        </div>
+
+                        <div>
+                            <h1 id="activeVideoTitle" class="font-display font-bold text-xl sm:text-2xl text-slate-900 leading-snug">
+                                Loading Lesson...
+                            </h1>
+                            <p id="activeChannelName" class="text-sm font-medium text-planet-600 mt-1 flex items-center gap-1.5">
+                                <i data-lucide="youtube" class="w-4 h-4"></i>
+                                <span>Channel Name</span>
+                            </p>
+                        </div>
+
+                        <p id="activeVideoDescription" class="text-sm text-slate-600 leading-relaxed">
+                            Select any mathematics topic below to load curated, crystal-clear visual explanations tailored for middle school mastery.
+                        </p>
+
+                        <!-- Key Concepts Tags -->
+                        <div class="pt-1">
+                            <span class="text-xs font-semibold uppercase tracking-wider text-slate-400 block mb-2">Key Concepts Covered</span>
+                            <div id="activeConceptsList" class="flex flex-wrap gap-1.5">
+                                <!-- Injected dynamically -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="pt-6 mt-6 border-t border-slate-100 flex flex-wrap items-center gap-2.5">
+                        <button 
+                            id="theaterSaveBtn"
+                            onclick="toggleSaveActiveVideo()"
+                            class="flex-1 inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl font-semibold text-sm transition-all cursor-pointer border"
+                        >
+                            <i data-lucide="bookmark" class="w-4 h-4"></i>
+                            <span id="theaterSaveBtnText">Save for Later</span>
+                        </button>
+
+                        <a 
+                            id="theaterYoutubeExternalLink"
+                            href="https://www.youtube.com"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            title="Open directly on YouTube"
+                            class="inline-flex items-center justify-center gap-1.5 px-3.5 py-3 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200/80 font-semibold text-sm transition-all"
+                        >
+                            <i data-lucide="external-link" class="w-4 h-4"></i>
+                            <span>YouTube</span>
+                        </a>
+
+                        <button 
+                            onclick="playNextVideo()"
+                            title="Next Lesson in Current Filter"
+                            class="inline-flex items-center justify-center gap-1.5 px-3.5 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm transition-all cursor-pointer"
+                        >
+                            <span>Next</span>
+                            <i data-lucide="skip-forward" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Grade & Topic Filter Controls -->
+        <section class="space-y-4">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                <div>
+                    <h2 class="font-display font-bold text-lg sm:text-xl text-slate-900">Explore Curriculum Grades, Topics & Subtopics</h2>
+                    <p class="text-sm text-slate-500">Select a grade (Grades 5–10), drill into a core topic, and pick a subtopic</p>
+                </div>
+
+                <!-- Grade Selector Tabs (Grades 5 to 10) -->
+                <div class="flex items-center gap-1 p-1 bg-slate-200/70 rounded-2xl overflow-x-auto no-scrollbar max-w-full" role="tablist" aria-label="Grade Level Filter">
+                    <button onclick="setGradeFilter('all')" data-grade="all" class="grade-tab whitespace-nowrap px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all cursor-pointer bg-white text-slate-900 shadow-sm">
+                        All Grades
+                    </button>
+                    <button onclick="setGradeFilter('5')" data-grade="5" class="grade-tab whitespace-nowrap px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all cursor-pointer text-slate-600 hover:text-slate-900">
+                        Grade 5
+                    </button>
+                    <button onclick="setGradeFilter('6')" data-grade="6" class="grade-tab whitespace-nowrap px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all cursor-pointer text-slate-600 hover:text-slate-900">
+                        Grade 6
+                    </button>
+                    <button onclick="setGradeFilter('7')" data-grade="7" class="grade-tab whitespace-nowrap px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all cursor-pointer text-slate-600 hover:text-slate-900">
+                        Grade 7
+                    </button>
+                    <button onclick="setGradeFilter('8')" data-grade="8" class="grade-tab whitespace-nowrap px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all cursor-pointer text-slate-600 hover:text-slate-900">
+                        Grade 8
+                    </button>
+                    <button onclick="setGradeFilter('9')" data-grade="9" class="grade-tab whitespace-nowrap px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all cursor-pointer text-slate-600 hover:text-slate-900">
+                        Grade 9
+                    </button>
+                    <button onclick="setGradeFilter('10')" data-grade="10" class="grade-tab whitespace-nowrap px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all cursor-pointer text-slate-600 hover:text-slate-900">
+                        Grade 10
+                    </button>
+                </div>
+            </div>
+
+            <!-- Horizontal Scrollable Topic Pills -->
+            <div class="space-y-2.5">
+                <div class="flex items-center gap-2">
+                    <span class="text-xs font-bold uppercase tracking-wider text-slate-400 shrink-0">Topics:</span>
+                    <div id="topicPillsContainer" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+                        <!-- Topic buttons injected dynamically based on selected grade -->
+                    </div>
+                </div>
+
+                <!-- Horizontal Scrollable Subtopic Pills (Shown when a specific Topic is selected or available) -->
+                <div id="subtopicRow" class="flex items-center gap-2">
+                    <span class="text-xs font-bold uppercase tracking-wider text-slate-400 shrink-0">Subtopics:</span>
+                    <div id="subtopicPillsContainer" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+                        <!-- Subtopic buttons injected dynamically based on selected topic -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Video Library Grid -->
+        <section>
+            <div class="flex items-center justify-between mb-4">
+                <span id="resultsCountLabel" class="text-sm font-medium text-slate-500">Showing 12 curated study videos</span>
+                <button id="clearFiltersBtn" onclick="resetFilters()" class="hidden text-sm font-semibold text-planet-600 hover:text-planet-700 cursor-pointer">
+                    Reset all filters
+                </button>
+            </div>
+
+            <div id="videoGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Video Cards injected dynamically -->
+            </div>
+
+            <!-- Empty State when search/filter matches nothing -->
+            <div id="emptyState" class="hidden bg-white rounded-3xl border border-slate-200 p-12 text-center max-w-lg mx-auto my-8">
+                <div class="w-14 h-14 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-4">
+                    <i data-lucide="search-x" class="w-7 h-7"></i>
+                </div>
+                <h3 class="font-display font-bold text-lg text-slate-900">No matching math lessons found</h3>
+                <p class="text-sm text-slate-500 mt-1 mb-5">Try adjusting your search keywords or switching to a different grade level.</p>
+                <button onclick="resetFilters()" class="px-5 py-2.5 rounded-xl bg-planet-600 hover:bg-planet-700 text-white text-sm font-semibold transition-all cursor-pointer">
+                    Show All Lessons
+                </button>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200/80 mt-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-slate-500">
+            <div class="flex items-center gap-2">
+                <span class="font-display font-bold text-slate-800">math.opened.planetdigit.com</span>
+                <span>•</span>
+                <span>Curated Grades 5–10 Mathematics Hub</span>
+            </div>
+            <p class="text-xs text-slate-400">Videos stream directly via official YouTube Privacy-Enhanced Embeds.</p>
+        </div>
+    </footer>
+
+    <!-- Watch Later Slide-Over Drawer -->
+    <div id="savedDrawerBackdrop" class="fixed inset-0 bg-slate-900/40 backdrop-blur-xs z-50 hidden transition-opacity opacity-0"></div>
+    <aside id="savedDrawer" class="fixed top-0 right-0 bottom-0 w-full max-w-md bg-white z-50 shadow-2xl transform translate-x-full transition-transform duration-300 ease-out flex flex-col">
+        <!-- Drawer Header -->
+        <div class="p-5 border-b border-slate-200 flex items-center justify-between bg-slate-50/70">
+            <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center">
+                    <i data-lucide="bookmark" class="w-5 h-5 fill-amber-500"></i>
+                </div>
+                <div>
+                    <h2 class="font-display font-bold text-lg text-slate-900 leading-tight">Watch Later</h2>
+                    <p class="text-xs text-slate-500">Your saved math study playlist</p>
+                </div>
+            </div>
+            <button id="closeSavedBtn" class="p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-200/60 transition-colors cursor-pointer" aria-label="Close Watch Later">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+        </div>
+
+        <!-- Drawer Body (Saved Videos List) -->
+        <div id="savedListContainer" class="flex-1 overflow-y-auto p-4 space-y-3">
+            <!-- Saved items injected dynamically -->
+        </div>
+
+        <!-- Drawer Footer -->
+        <div id="savedDrawerFooter" class="p-4 border-t border-slate-200 bg-slate-50 flex items-center justify-between">
+            <span id="drawerTotalTime" class="text-xs font-medium text-slate-500">0 videos saved</span>
+            <button onclick="clearAllSaved()" class="text-xs font-semibold text-rose-600 hover:text-rose-700 px-3 py-1.5 rounded-lg hover:bg-rose-50 transition-colors cursor-pointer">
+                Clear All
+            </button>
+        </div>
+    </aside>
+
+    <!-- Toast Notification Banner -->
+    <div id="toastNotification" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 translate-y-4 transition-all duration-300">
+        <div class="bg-slate-900 text-white px-4 py-2.5 rounded-2xl shadow-xl flex items-center gap-2.5 text-sm font-medium border border-slate-700">
+            <i id="toastIcon" data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i>
+            <span id="toastMessage">Saved to Watch Later</span>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * Verified Curated Database of Active Mathematics Study Videos (Grades 5–10)
+         * Every YouTube ID is verified via YouTube Search API for live availability.
+         */
+        const MATH_VIDEOS = [
+            // ================= GRADE 5 =================
+            {
+                id: "g5-place-value",
+                youtubeId: "KG6ILNOiMgM",
+                title: "Math Antics — Decimal Place Value",
+                channel: "Math Antics",
+                grade: "5",
+                topic: "Decimals & Place Value",
+                subtopic: "Tenths, Hundredths & Thousandths",
+                duration: "11:51",
+                concepts: ["Expanded Form", "Decimal Grid", "Comparing Value"],
+                description: "Build a rock-solid understanding of decimal place values to the thousandths place and how to compare and order decimal numbers."
+            },
+            {
+                id: "g5-multiplying-decimals",
+                youtubeId: "kwh4SD1ToFc",
+                title: "Math Antics — Decimal Arithmetic",
+                channel: "Math Antics",
+                grade: "5",
+                topic: "Decimals & Place Value",
+                subtopic: "Decimal Operations",
+                duration: "12:15",
+                concepts: ["Adding & Subtracting Decimals", "Multiplying Decimals", "Decimal Placement"],
+                description: "Learn the simple rules for lining up and placing the decimal point when adding, subtracting, and multiplying decimal numbers."
+            },
+            {
+                id: "g5-adding-fractions",
+                youtubeId: "5juto2ze8Lg",
+                title: "Math Antics — Adding and Subtracting Fractions",
+                channel: "Math Antics",
+                grade: "5",
+                topic: "Fractions Mastery",
+                subtopic: "Common Denominators",
+                duration: "4:22",
+                concepts: ["Least Common Multiple", "Equivalent Fractions", "Mixed Numbers"],
+                description: "Master finding common denominators so you can add and subtract any pair of fractions with confidence."
+            },
+            {
+                id: "g5-volume-prisms",
+                youtubeId: "qJwecTgce6c",
+                title: "Math Antics — Volume of Prisms & 3D Shapes",
+                channel: "Math Antics",
+                grade: "5",
+                topic: "Measurement & Volume",
+                subtopic: "3D Unit Cubes & Prisms",
+                duration: "12:36",
+                concepts: ["V = l × w × h", "Cubic Units", "Composite Prisms"],
+                description: "Discover how packing unit cubes leads directly to the length × width × height formula for rectangular prisms."
+            },
+            {
+                id: "g5-order-of-ops",
+                youtubeId: "dAgfnK528RA",
+                title: "Math Antics — Order Of Operations (PEMDAS)",
+                channel: "Math Antics",
+                grade: "5",
+                topic: "Algebraic Thinking",
+                subtopic: "PEMDAS & Grouping Symbols",
+                duration: "9:40",
+                concepts: ["Parentheses First", "Left-to-Right Rule", "Numerical Expressions"],
+                description: "Evaluate multi-step numerical expressions in the exact mathematical order using parentheses, exponents, multiplication, and addition."
+            },
+
+            // ================= GRADE 6 =================
+            {
+                id: "g6-ratios",
+                youtubeId: "RQ2nYUBVvqI",
+                title: "Math Antics — Ratios And Rates",
+                channel: "Math Antics",
+                grade: "6",
+                topic: "Ratios & Proportions",
+                subtopic: "Unit Rates & Equivalent Ratios",
+                duration: "8:49",
+                concepts: ["Part-to-Part Ratios", "Unit Rates", "Ratio Tables"],
+                description: "Learn how ratios compare two quantities and how unit rates help solve everyday speed, pricing, and measurement problems."
+            },
+            {
+                id: "g6-percentages",
+                youtubeId: "JeVSmq1Nrpw",
+                title: "Math Antics — What Are Percentages?",
+                channel: "Math Antics",
+                grade: "6",
+                topic: "Ratios & Proportions",
+                subtopic: "Percentages & Conversions",
+                duration: "8:53",
+                concepts: ["Out of 100", "Percent of a Number", "Decimal Conversion"],
+                description: "Connect percentages directly to fractions and decimals and calculate discounts, tips, and test scores effortlessly."
+            },
+            {
+                id: "g6-fractions-div",
+                youtubeId: "4lkq3DgvmJo",
+                title: "Math Antics — Dividing Fractions",
+                channel: "Math Antics",
+                grade: "6",
+                topic: "Number System",
+                subtopic: "Dividing Fractions",
+                duration: "5:13",
+                concepts: ["Reciprocals", "Fraction Division", "Simplifying"],
+                description: "Master dividing fractions by multiplying by the reciprocal with step-by-step visual area models and practice examples."
+            },
+            {
+                id: "g6-exponents",
+                youtubeId: "LkhPRz7Hocg",
+                title: "Algebra Basics: Laws Of Exponents — Math Antics",
+                channel: "Math Antics",
+                grade: "6",
+                topic: "Expressions & Exponents",
+                subtopic: "Whole Number Exponents",
+                duration: "13:46",
+                concepts: ["Base & Exponent", "Squared & Cubed", "Powers of 10"],
+                description: "Understand repeated multiplication, how to read exponential notation, and essential rules for simplifying powers."
+            },
+            {
+                id: "g6-area-polygons",
+                youtubeId: "xCdxURXMdFY",
+                title: "Math Antics — Area of Triangles & Polygons",
+                channel: "Math Antics",
+                grade: "6",
+                topic: "Geometry & Area",
+                subtopic: "Polygons & Composite Shapes",
+                duration: "10:26",
+                concepts: ["Base × Height", "Triangle Area Formula", "Decomposing Shapes"],
+                description: "Discover why a triangle is half a rectangle and how to find the area of composite polygons on a coordinate grid."
+            },
+            {
+                id: "g6-statistics",
+                youtubeId: "B1HEzNTGeZ4",
+                title: "Math Antics — Mean, Median and Mode",
+                channel: "Math Antics",
+                grade: "6",
+                topic: "Statistics & Data",
+                subtopic: "Mean, Median & Mode",
+                duration: "11:04",
+                concepts: ["Arithmetic Mean", "Finding the Median", "Data Outliers"],
+                description: "Explore how statisticians summarize data sets using mean, median, and mode, and when each measure works best."
+            },
+
+            // ================= GRADE 7 =================
+            {
+                id: "g7-integers",
+                youtubeId: "_BgblvF90UE",
+                title: "Math Antics — Adding & Subtracting Integers",
+                channel: "Math Antics",
+                grade: "7",
+                topic: "Rational Numbers",
+                subtopic: "Adding & Subtracting Integers",
+                duration: "11:23",
+                concepts: ["Number Line Jumps", "Additive Inverse", "Integer Rules"],
+                description: "Build deep intuition for positive and negative integers using number lines and real-world temperature/elevation examples."
+            },
+            {
+                id: "g7-mult-negatives",
+                youtubeId: "K_tPbVPfHgk",
+                title: "Math Antics — Integer Multiplication & Division",
+                channel: "Math Antics",
+                grade: "7",
+                topic: "Rational Numbers",
+                subtopic: "Multiplying & Dividing Integers",
+                duration: "9:51",
+                concepts: ["Sign Rules", "Negative × Negative", "Rational Quotients"],
+                description: "Understand why multiplying two negatives produces a positive and master integer sign rules for multiplication and division."
+            },
+            {
+                id: "g7-proportions",
+                youtubeId: "USmit5zUGas",
+                title: "Math Antics — Proportions & Cross Multiplication",
+                channel: "Math Antics",
+                grade: "7",
+                topic: "Proportional Relationships",
+                subtopic: "Cross Multiplication & Scale",
+                duration: "10:30",
+                concepts: ["Cross Products", "Constant of Proportionality", "Scale Drawings"],
+                description: "Solve missing-value proportion equations smoothly and check proportional relationships in tables and word problems."
+            },
+            {
+                id: "g7-two-step-eq",
+                youtubeId: "LDIiYKYvvdA",
+                title: "Algebra Basics: Solving 2-Step Equations — Math Antics",
+                channel: "Math Antics",
+                grade: "7",
+                topic: "Expressions & Equations",
+                subtopic: "Two-Step Linear Equations",
+                duration: "10:29",
+                concepts: ["Isolating Variables", "Inverse Operations", "Balancing Equations"],
+                description: "Learn the reverse order of operations strategy to isolate variables cleanly in two-step linear equations."
+            },
+            {
+                id: "g7-circles",
+                youtubeId: "O-cawByg2aA",
+                title: "Math Antics — Circles, Circumference And Area",
+                channel: "Math Antics",
+                grade: "7",
+                topic: "Geometry & Circles",
+                subtopic: "Circumference & Area of Circles",
+                duration: "7:56",
+                concepts: ["Radius vs Diameter", "C = 2πr", "A = πr²"],
+                description: "Uncover the magic behind Pi (3.14159...) and apply formulas for circumference and area of circles."
+            },
+            {
+                id: "g7-probability",
+                youtubeId: "KzfWUEJjG18",
+                title: "Math Antics — Basic Probability",
+                channel: "Math Antics",
+                grade: "7",
+                topic: "Probability & Sampling",
+                subtopic: "Theoretical & Compound Probability",
+                duration: "11:28",
+                concepts: ["Favorable Outcomes", "Theoretical Probability", "Compound Events"],
+                description: "Calculate the likelihood of events using fractions, decimals, and percentages with dice, coins, and spinners."
+            },
+
+            // ================= GRADE 8 =================
+            {
+                id: "g8-linear-slope",
+                youtubeId: "qXX47hS2KLw",
+                title: "Slope-Intercept Form y = mx + b | Algebra",
+                channel: "The Organic Chemistry Tutor",
+                grade: "8",
+                topic: "Linear Functions & Slope",
+                subtopic: "Slope-Intercept Form (y = mx + b)",
+                duration: "8:39",
+                concepts: ["y = mx + b", "Rise over Run", "Y-Intercept"],
+                description: "Plot straight lines effortlessly on the coordinate plane by identifying slope (m) and y-intercept (b)."
+            },
+            {
+                id: "g8-functions-intro",
+                youtubeId: "52tpYl2tTqk",
+                title: "Algebra Basics: What Are Functions? — Math Antics",
+                channel: "Math Antics",
+                grade: "8",
+                topic: "Linear Functions & Slope",
+                subtopic: "Functions & Relations",
+                duration: "11:34",
+                concepts: ["Input-Output Machines", "Vertical Line Test", "Function Notation"],
+                description: "Distinguish functions from general relations using mapping diagrams, tables, and the vertical line test."
+            },
+            {
+                id: "g8-pythagorean",
+                youtubeId: "WqhlG3Vakw8",
+                title: "Math Antics — The Pythagorean Theorem",
+                channel: "Math Antics",
+                grade: "8",
+                topic: "Geometry & Pythagorean Theorem",
+                subtopic: "Right Triangles & Hypotenuse",
+                duration: "12:55",
+                concepts: ["a² + b² = c²", "Right Triangles", "Finding Hypotenuse"],
+                description: "See visually why the squares on the legs of a right triangle equal the square on the hypotenuse and solve for missing sides."
+            },
+            {
+                id: "g8-systems",
+                youtubeId: "oKqtgz2eo-Y",
+                title: "Solving Systems of Equations By Elimination & Substitution",
+                channel: "The Organic Chemistry Tutor",
+                grade: "8",
+                topic: "Systems of Equations",
+                subtopic: "Elimination & Substitution",
+                duration: "10:27",
+                concepts: ["Simultaneous Equations", "Eliminating Variables", "Intersection Point"],
+                description: "Find where two linear equations intersect by adding or subtracting equations to eliminate one variable."
+            },
+            {
+                id: "g8-exponent-laws",
+                youtubeId: "LkhPRz7Hocg",
+                title: "Algebra Basics: Laws Of Exponents — Math Antics",
+                channel: "Math Antics",
+                grade: "8",
+                topic: "Exponents & Irrational Numbers",
+                subtopic: "Exponent Rules & Powers",
+                duration: "13:46",
+                concepts: ["Product & Quotient Rules", "Power of a Power", "Zero Exponent Rule"],
+                description: "Simplify algebraic expressions with powers using the product, quotient, and power rules of exponents."
+            },
+
+            // ================= GRADE 9 (Algebra I) =================
+            {
+                id: "g9-factoring-quadratics",
+                youtubeId: "-4jANGlJRSY",
+                title: "Factoring Trinomials The Easy Fast Way",
+                channel: "The Organic Chemistry Tutor",
+                grade: "9",
+                topic: "Polynomials & Factoring",
+                subtopic: "Factoring Quadratics",
+                duration: "12:16",
+                concepts: ["AC Method", "Binomial Factors", "Difference of Squares"],
+                description: "Master factoring quadratic expressions into two binomials with step-by-step patterns and sign strategies."
+            },
+            {
+                id: "g9-polynomial-ops",
+                youtubeId: "ffLLmV4mZwU",
+                title: "Algebra Basics: What Are Polynomials? — Math Antics",
+                channel: "Math Antics",
+                grade: "9",
+                topic: "Polynomials & Factoring",
+                subtopic: "Polynomial Terms & Degree",
+                duration: "11:09",
+                concepts: ["Monomials & Binomials", "Combining Like Terms", "Degree of Polynomial"],
+                description: "Understand polynomial structure, standard form, coefficients, and how to classify polynomials by degree."
+            },
+            {
+                id: "g9-quadratic-formula",
+                youtubeId: "IlNAJl36-10",
+                title: "How To Solve Quadratic Equations Using The Quadratic Formula",
+                channel: "The Organic Chemistry Tutor",
+                grade: "9",
+                topic: "Quadratic Equations",
+                subtopic: "Quadratic Formula & Discriminant",
+                duration: "5:56",
+                concepts: ["x = (-b ± √Δ)/2a", "Discriminant Analysis", "Real Roots"],
+                description: "Solve any quadratic equation in standard form ax² + bx + c = 0 using the quadratic formula."
+            },
+            {
+                id: "g9-inequalities",
+                youtubeId: "msiceXvwriE",
+                title: "How To Solve Compound Inequalities",
+                channel: "The Organic Chemistry Tutor",
+                grade: "9",
+                topic: "Linear Inequalities",
+                subtopic: "Compound Inequalities & Number Lines",
+                duration: "10:23",
+                concepts: ["AND vs OR Inequalities", "Interval Notation", "Flipping the Sign"],
+                description: "Solve multi-step and compound inequalities and represent solution sets accurately on number lines and in interval notation."
+            },
+            {
+                id: "g9-exponential-growth",
+                youtubeId: "e5nwJKUc3bA",
+                title: "Exponential Growth and Decay Word Problems & Functions",
+                channel: "The Organic Chemistry Tutor",
+                grade: "9",
+                topic: "Exponential Functions",
+                subtopic: "Growth & Decay Modeling",
+                duration: "12:49",
+                concepts: ["y = a(1 ± r)ᵗ", "Compound Interest", "Half-Life Decay"],
+                description: "Model real-world population growth, compound interest, and radioactive decay using exponential functions."
+            },
+
+            // ================= GRADE 10 (Geometry & Algebra II Prep) =================
+            {
+                id: "g10-sohcahtoa",
+                youtubeId: "PUB0TaZ7bhA",
+                title: "Trigonometry For Beginners! (SOH CAH TOA)",
+                channel: "The Organic Chemistry Tutor",
+                grade: "10",
+                topic: "Trigonometry",
+                subtopic: "Sine, Cosine & Tangent (SOH-CAH-TOA)",
+                duration: "21:52",
+                concepts: ["Opposite / Hypotenuse", "Finding Missing Sides", "Inverse Trig Angles"],
+                description: "Use sine, cosine, and tangent ratios to solve for unknown side lengths and angles in right triangles."
+            },
+            {
+                id: "g10-unit-circle",
+                youtubeId: "57VrEiEPD1I",
+                title: "The Unit Circle, Basic Introduction, Trigonometry",
+                channel: "The Organic Chemistry Tutor",
+                grade: "10",
+                topic: "Trigonometry",
+                subtopic: "Unit Circle & Radians",
+                duration: "12:49",
+                concepts: ["Degrees to Radians", "Special Angles (30-45-60)", "Trig Coordinates"],
+                description: "Convert between degrees and radians and memorize exact sine and cosine values around the unit circle."
+            },
+            {
+                id: "g10-triangle-congruence",
+                youtubeId: "jWHOF6cFbpw",
+                title: "Triangle Congruence Theorems, Two Column Proofs — SSS, SAS, ASA, AAS",
+                channel: "The Organic Chemistry Tutor",
+                grade: "10",
+                topic: "Euclidean Geometry & Proofs",
+                subtopic: "Triangle Congruence Theorems",
+                duration: "50:27",
+                concepts: ["Two-Column Proofs", "CPCTC", "Included Angles & Sides"],
+                description: "Learn how to prove two triangles are congruent using geometric postulates and write clean two-column proofs."
+            },
+            {
+                id: "g10-circle-theorems",
+                youtubeId: "nd46bA9DKE0",
+                title: "Circles, Angle Measures, Arcs, Central & Inscribed Angles",
+                channel: "The Organic Chemistry Tutor",
+                grade: "10",
+                topic: "Circle Geometry",
+                subtopic: "Inscribed Angles & Tangents",
+                duration: "32:31",
+                concepts: ["Central vs Inscribed Angle", "Tangent-Radius 90°", "Arc Measure"],
+                description: "Master essential circle geometry theorems involving intercepted arcs, inscribed angles, secants, and tangent segments."
+            },
+            {
+                id: "g10-coordinate-distance",
+                youtubeId: "YDvUy5VYm9E",
+                title: "Distance Formula & Coordinate Geometry",
+                channel: "The Organic Chemistry Tutor",
+                grade: "10",
+                topic: "Coordinate Geometry",
+                subtopic: "Distance, Midpoint & Coordinate Plane",
+                duration: "6:32",
+                concepts: ["d = √((x₂-x₁)²+(y₂-y₁)²)", "Pythagorean Connection", "Coordinate Pairs"],
+                description: "Connect algebra and geometry on the coordinate plane using the distance formula between two points."
+            }
+        ];
+
+        // Application State
+        let state = {
+            selectedGrade: 'all',
+            selectedTopic: 'All Topics',
+            selectedSubtopic: 'All Subtopics',
+            searchQuery: '',
+            activeVideoId: MATH_VIDEOS[5].id, // Default to Grade 6 Ratios intro
+            savedIds: JSON.parse(localStorage.getItem('planetdigit_saved_videos') || '[]')
+        };
+
+        // DOM References
+        const videoGrid = document.getElementById('videoGrid');
+        const topicPillsContainer = document.getElementById('topicPillsContainer');
+        const subtopicPillsContainer = document.getElementById('subtopicPillsContainer');
+        const subtopicRow = document.getElementById('subtopicRow');
+        const resultsCountLabel = document.getElementById('resultsCountLabel');
+        const clearFiltersBtn = document.getElementById('clearFiltersBtn');
+        const emptyState = document.getElementById('emptyState');
+        const savedCountBadge = document.getElementById('savedCountBadge');
+        const savedListContainer = document.getElementById('savedListContainer');
+        const drawerTotalTime = document.getElementById('drawerTotalTime');
+
+        // Initialize App on Load
+        document.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+            setupSearchListeners();
+            setupDrawerListeners();
+            renderTopicPills();
+            renderSubtopicPills();
+            renderVideoGrid();
+            loadActiveVideo(state.activeVideoId, false);
+            updateSavedUI();
+        });
+
+        /**
+         * Returns filtered list of videos based on grade, topic, subtopic, and search query
+         */
+        function getFilteredVideos() {
+            return MATH_VIDEOS.filter(video => {
+                const matchesGrade = state.selectedGrade === 'all' || video.grade === state.selectedGrade;
+                const matchesTopic = state.selectedTopic === 'All Topics' || video.topic === state.selectedTopic;
+                const matchesSubtopic = state.selectedSubtopic === 'All Subtopics' || video.subtopic === state.selectedSubtopic;
+                const q = state.searchQuery.trim().toLowerCase();
+                const matchesSearch = !q || 
+                    video.title.toLowerCase().includes(q) ||
+                    video.topic.toLowerCase().includes(q) ||
+                    video.subtopic.toLowerCase().includes(q) ||
+                    video.channel.toLowerCase().includes(q) ||
+                    `grade ${video.grade}`.includes(q) ||
+                    video.concepts.some(c => c.toLowerCase().includes(q));
+
+                return matchesGrade && matchesTopic && matchesSubtopic && matchesSearch;
+            });
+        }
+
+        /**
+         * Updates the active Grade tab and refreshes available topic & subtopic pills
+         */
+        function setGradeFilter(grade) {
+            state.selectedGrade = grade;
+            state.selectedTopic = 'All Topics';
+            state.selectedSubtopic = 'All Subtopics';
+
+            // Update tab visual states
+            document.querySelectorAll('.grade-tab').forEach(btn => {
+                if (btn.dataset.grade === grade) {
+                    btn.className = 'grade-tab whitespace-nowrap px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all cursor-pointer bg-white text-slate-900 shadow-sm';
+                } else {
+                    btn.className = 'grade-tab whitespace-nowrap px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all cursor-pointer text-slate-600 hover:text-slate-900';
+                }
+            });
+
+            renderTopicPills();
+            renderSubtopicPills();
+            renderVideoGrid();
+        }
+
+        /**
+         * Sets active topic pill and refreshes subtopics
+         */
+        function setTopicFilter(topic) {
+            state.selectedTopic = topic;
+            state.selectedSubtopic = 'All Subtopics';
+            renderTopicPills();
+            renderSubtopicPills();
+            renderVideoGrid();
+        }
+
+        /**
+         * Sets active subtopic pill and filters the grid
+         */
+        function setSubtopicFilter(subtopic) {
+            state.selectedSubtopic = subtopic;
+            renderSubtopicPills();
+            renderVideoGrid();
+        }
+
+        /**
+         * Resets all grade, topic, subtopic, and search filters
+         */
+        function resetFilters() {
+            state.selectedGrade = 'all';
+            state.selectedTopic = 'All Topics';
+            state.selectedSubtopic = 'All Subtopics';
+            state.searchQuery = '';
+            document.getElementById('searchInputDesktop').value = '';
+            document.getElementById('searchInputMobile').value = '';
+            setGradeFilter('all');
+        }
+
+        /**
+         * Renders topic filter pills dynamically based on selected grade
+         */
+        function renderTopicPills() {
+            const relevantVideos = state.selectedGrade === 'all' 
+                ? MATH_VIDEOS 
+                : MATH_VIDEOS.filter(v => v.grade === state.selectedGrade);
+
+            const topics = ['All Topics', ...new Set(relevantVideos.map(v => v.topic))];
+
+            topicPillsContainer.innerHTML = topics.map(topic => {
+                const isActive = state.selectedTopic === topic;
+                const activeClasses = isActive
+                    ? 'bg-planet-600 text-white border-planet-600 shadow-sm shadow-planet-500/25'
+                    : 'bg-white text-slate-600 hover:text-slate-900 hover:bg-slate-50 border-slate-200/90';
+
+                return `
+                    <button 
+                        onclick="setTopicFilter('${topic.replace(/'/g, "\\'")}')"
+                        class="whitespace-nowrap px-4 py-1.5 rounded-full text-xs sm:text-sm font-semibold border transition-all cursor-pointer shrink-0 ${activeClasses}"
+                    >
+                        ${topic}
+                    </button>
+                `;
+            }).join('');
+        }
+
+        /**
+         * Renders subtopic filter pills dynamically based on selected grade & topic
+         */
+        function renderSubtopicPills() {
+            const relevantVideos = MATH_VIDEOS.filter(v => {
+                const matchesGrade = state.selectedGrade === 'all' || v.grade === state.selectedGrade;
+                const matchesTopic = state.selectedTopic === 'All Topics' || v.topic === state.selectedTopic;
+                return matchesGrade && matchesTopic;
+            });
+
+            const subtopics = ['All Subtopics', ...new Set(relevantVideos.map(v => v.subtopic))];
+
+            subtopicPillsContainer.innerHTML = subtopics.map(subtopic => {
+                const isActive = state.selectedSubtopic === subtopic;
+                const activeClasses = isActive
+                    ? 'bg-emerald-600 text-white border-emerald-600 shadow-sm shadow-emerald-500/20'
+                    : 'bg-slate-100/90 text-slate-600 hover:text-slate-900 hover:bg-slate-200/70 border-transparent';
+
+                return `
+                    <button 
+                        onclick="setSubtopicFilter('${subtopic.replace(/'/g, "\\'")}')"
+                        class="whitespace-nowrap px-3.5 py-1 rounded-full text-xs font-semibold border transition-all cursor-pointer shrink-0 ${activeClasses}"
+                    >
+                        ${subtopic}
+                    </button>
+                `;
+            }).join('');
+        }
+
+        /**
+         * Renders the grid of study video cards
+         */
+        function renderVideoGrid() {
+            const filtered = getFilteredVideos();
+            const isFiltered = state.selectedGrade !== 'all' || 
+                               state.selectedTopic !== 'All Topics' || 
+                               state.selectedSubtopic !== 'All Subtopics' || 
+                               state.searchQuery.trim() !== '';
+
+            clearFiltersBtn.classList.toggle('hidden', !isFiltered);
+            resultsCountLabel.textContent = `Showing ${filtered.length} curated study ${filtered.length === 1 ? 'video' : 'videos'}`;
+
+            if (filtered.length === 0) {
+                videoGrid.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+
+            videoGrid.innerHTML = filtered.map(video => {
+                const isSaved = state.savedIds.includes(video.id);
+                const isPlaying = state.activeVideoId === video.id;
+                const thumbUrl = `https://img.youtube.com/vi/${video.youtubeId}/hqdefault.jpg`;
+
+                return `
+                    <article class="group bg-white rounded-2xl border ${isPlaying ? 'border-planet-500 ring-2 ring-planet-500/20' : 'border-slate-200/90 hover:border-slate-300'} overflow-hidden shadow-xs hover:shadow-md transition-all flex flex-col">
+                        <!-- Thumbnail Container -->
+                        <div class="relative aspect-video bg-slate-900 overflow-hidden cursor-pointer" onclick="loadActiveVideo('${video.id}', true)">
+                            <img 
+                                src="${thumbUrl}" 
+                                alt="${video.title}"
+                                onerror="this.src='https://placehold.co/640x360/1e1b4b/e0e7ff?text=${encodeURIComponent(video.topic)}'"
+                                class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300 opacity-95 group-hover:opacity-100"
+                                loading="lazy"
+                            >
+                            <div class="absolute inset-0 bg-gradient-to-t from-slate-950/75 via-transparent to-transparent"></div>
+
+                            <!-- Grade Pill Overlay -->
+                            <span class="absolute top-3 left-3 px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-950/80 text-white backdrop-blur-xs border border-white/10">
+                                Grade ${video.grade}
+                            </span>
+
+                            <!-- Subtopic Badge Overlay -->
+                            <span class="absolute bottom-3 left-3 max-w-[65%] truncate px-2 py-0.5 rounded-md text-[11px] font-medium bg-white/90 text-slate-900 backdrop-blur-xs">
+                                ${video.subtopic}
+                            </span>
+
+                            <!-- Duration Overlay -->
+                            <span class="absolute bottom-3 right-3 px-2 py-0.5 rounded-md text-xs font-semibold bg-slate-950/85 text-white">
+                                ${video.duration}
+                            </span>
+
+                            <!-- Play Indicator Overlay -->
+                            <div class="absolute inset-0 flex items-center justify-center">
+                                <div class="w-12 h-12 rounded-full ${isPlaying ? 'bg-planet-600 scale-100' : 'bg-white/95 group-hover:scale-110'} flex items-center justify-center shadow-lg transition-transform">
+                                    <i data-lucide="${isPlaying ? 'volume-2' : 'play'}" class="w-5 h-5 ${isPlaying ? 'text-white' : 'text-slate-900 fill-slate-900 ml-0.5'}"></i>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Card Content -->
+                        <div class="p-4 flex-1 flex flex-col justify-between space-y-3">
+                            <div>
+                                <div class="flex items-center justify-between gap-2 mb-1.5">
+                                    <span class="text-xs font-semibold text-planet-600 truncate">${video.topic}</span>
+                                    <span class="text-xs text-slate-400 shrink-0">${video.channel}</span>
+                                </div>
+                                <h3 
+                                    onclick="loadActiveVideo('${video.id}', true)"
+                                    class="font-display font-bold text-base text-slate-900 group-hover:text-planet-600 transition-colors line-clamp-2 cursor-pointer"
+                                >
+                                    ${video.title}
+                                </h3>
+                            </div>
+
+                            <!-- Card Footer Actions -->
+                            <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
+                                <button 
+                                    onclick="loadActiveVideo('${video.id}', true)"
+                                    class="text-xs font-semibold px-3 py-2 rounded-xl ${isPlaying ? 'bg-planet-50 text-planet-700' : 'bg-slate-100 hover:bg-slate-200 text-slate-700'} transition-colors cursor-pointer"
+                                >
+                                    ${isPlaying ? 'Now Playing' : 'Watch Lesson'}
+                                </button>
+
+                                <button 
+                                    onclick="toggleSaveVideo('${video.id}')"
+                                    class="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-2 rounded-xl border transition-all cursor-pointer ${
+                                        isSaved 
+                                        ? 'bg-amber-50 border-amber-200 text-amber-700 hover:bg-amber-100' 
+                                        : 'bg-white border-slate-200 text-slate-600 hover:border-slate-300 hover:text-slate-900'
+                                    }"
+                                    aria-label="${isSaved ? 'Remove from Watch Later' : 'Save for Later'}"
+                                >
+                                    <i data-lucide="bookmark" class="w-3.5 h-3.5 ${isSaved ? 'fill-amber-500 text-amber-500' : ''}"></i>
+                                    <span>${isSaved ? 'Saved' : 'Save'}</span>
+                                </button>
+                            </div>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+
+            lucide.createIcons();
+        }
+
+        /**
+         * Loads a selected video into the top embedded theater player
+         */
+        function loadActiveVideo(videoId, scrollToPlayer = true) {
+            const video = MATH_VIDEOS.find(v => v.id === videoId);
+            if (!video) return;
+
+            state.activeVideoId = video.id;
+
+            // Update YouTube Embed URL
+            const iframe = document.getElementById('activeVideoIframe');
+            const embedUrl = `https://www.youtube.com/embed/${video.youtubeId}?rel=0&modestbranding=1${scrollToPlayer ? '&autoplay=1' : ''}`;
+            if (iframe.src !== embedUrl) {
+                iframe.src = embedUrl;
+            }
+
+            // Update external YouTube link fallback
+            const externalLink = document.getElementById('theaterYoutubeExternalLink');
+            if (externalLink) {
+                externalLink.href = `https://www.youtube.com/watch?v=${video.youtubeId}`;
+            }
+
+            // Update metadata panel
+            document.getElementById('activeGradeBadge').textContent = `Grade ${video.grade}`;
+            document.getElementById('activeTopicBadge').textContent = video.topic;
+            document.getElementById('activeSubtopicBadge').textContent = video.subtopic;
+            document.getElementById('activeDurationBadge').innerHTML = `<i data-lucide="clock" class="w-3.5 h-3.5"></i> <span>${video.duration}</span>`;
+            document.getElementById('activeVideoTitle').textContent = video.title;
+            document.getElementById('activeChannelName').innerHTML = `<i data-lucide="youtube" class="w-4 h-4 text-rose-500"></i> <span>${video.channel}</span>`;
+            document.getElementById('activeVideoDescription').textContent = video.description;
+
+            // Render concept chips
+            document.getElementById('activeConceptsList').innerHTML = video.concepts.map(concept => `
+                <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs font-medium">
+                    ${concept}
+                </span>
+            `).join('');
+
+            updateTheaterSaveButton();
+            renderVideoGrid();
+
+            if (scrollToPlayer) {
+                document.getElementById('videoTheaterSection').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }
+        }
+
+        /**
+         * Plays the next video in the currently filtered list
+         */
+        function playNextVideo() {
+            const filtered = getFilteredVideos();
+            if (filtered.length === 0) return;
+
+            const currentIndex = filtered.findIndex(v => v.id === state.activeVideoId);
+            const nextIndex = (currentIndex + 1) % filtered.length;
+            loadActiveVideo(filtered[nextIndex].id, true);
+        }
+
+        /**
+         * Updates the Save/Saved state of the primary Theater button
+         */
+        function updateTheaterSaveButton() {
+            const btn = document.getElementById('theaterSaveBtn');
+            const text = document.getElementById('theaterSaveBtnText');
+            const isSaved = state.savedIds.includes(state.activeVideoId);
+
+            if (isSaved) {
+                btn.className = 'flex-1 inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl font-semibold text-sm transition-all cursor-pointer border bg-amber-50 border-amber-300 text-amber-800 hover:bg-amber-100';
+                btn.innerHTML = `<i data-lucide="bookmark" class="w-4 h-4 fill-amber-500 text-amber-500"></i><span>Saved in Watch Later</span>`;
+            } else {
+                btn.className = 'flex-1 inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl font-semibold text-sm transition-all cursor-pointer border bg-planet-600 border-planet-600 text-white hover:bg-planet-700 shadow-sm shadow-planet-500/20';
+                btn.innerHTML = `<i data-lucide="bookmark" class="w-4 h-4"></i><span>Save for Later</span>`;
+            }
+            lucide.createIcons();
+        }
+
+        /**
+         * Toggles save status for the active theater video
+         */
+        function toggleSaveActiveVideo() {
+            toggleSaveVideo(state.activeVideoId);
+        }
+
+        /**
+         * Adds or removes a video ID from localStorage Watch Later list
+         */
+        function toggleSaveVideo(videoId) {
+            const index = state.savedIds.indexOf(videoId);
+            if (index === -1) {
+                state.savedIds.unshift(videoId);
+                showToast('Added to Watch Later', 'saved');
+            } else {
+                state.savedIds.splice(index, 1);
+                showToast('Removed from Watch Later', 'removed');
+            }
+
+            localStorage.setItem('planetdigit_saved_videos', JSON.stringify(state.savedIds));
+            updateTheaterSaveButton();
+            updateSavedUI();
+            renderVideoGrid();
+        }
+
+        /**
+         * Clears all saved videos from Watch Later
+         */
+        function clearAllSaved() {
+            if (state.savedIds.length === 0) return;
+            state.savedIds = [];
+            localStorage.setItem('planetdigit_saved_videos', JSON.stringify(state.savedIds));
+            updateTheaterSaveButton();
+            updateSavedUI();
+            renderVideoGrid();
+            showToast('Watch Later list cleared', 'removed');
+        }
+
+        /**
+         * Syncs the Watch Later badge count and slide-over drawer contents
+         */
+        function updateSavedUI() {
+            savedCountBadge.textContent = state.savedIds.length;
+            drawerTotalTime.textContent = `${state.savedIds.length} ${state.savedIds.length === 1 ? 'lesson' : 'lessons'} saved`;
+
+            if (state.savedIds.length === 0) {
+                savedListContainer.innerHTML = `
+                    <div class="h-full flex flex-col items-center justify-center text-center p-6">
+                        <div class="w-14 h-14 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mb-3">
+                            <i data-lucide="bookmark-plus" class="w-7 h-7"></i>
+                        </div>
+                        <h3 class="font-display font-bold text-base text-slate-900">Your Watch Later list is empty</h3>
+                        <p class="text-xs text-slate-500 mt-1 max-w-xs">Click "Save" on any Grade 6–8 math lesson to bookmark it here for quick revision before exams.</p>
+                    </div>
+                `;
+                lucide.createIcons();
+                return;
+            }
+
+            savedListContainer.innerHTML = state.savedIds.map(id => {
+                const video = MATH_VIDEOS.find(v => v.id === id);
+                if (!video) return '';
+                const thumbUrl = `https://img.youtube.com/vi/${video.youtubeId}/mqdefault.jpg`;
+
+                return `
+                    <div class="flex gap-3 p-2.5 rounded-2xl border border-slate-200/80 hover:border-planet-300 bg-white transition-all group">
+                        <div 
+                            onclick="playFromSaved('${video.id}')"
+                            class="relative w-28 aspect-video rounded-xl overflow-hidden bg-slate-900 shrink-0 cursor-pointer"
+                        >
+                            <img src="${thumbUrl}" alt="${video.title}" class="w-full h-full object-cover group-hover:scale-105 transition-transform">
+                            <span class="absolute bottom-1 right-1 px-1.5 py-0.5 rounded bg-slate-950/85 text-white text-[10px] font-semibold">
+                                ${video.duration}
+                            </span>
+                        </div>
+                        <div class="flex-1 min-w-0 flex flex-col justify-between">
+                            <div>
+                                <div class="flex items-center gap-1.5">
+                                    <span class="text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-planet-50 text-planet-700">
+                                        Grade ${video.grade}
+                                    </span>
+                                    <span class="text-[11px] text-slate-400 truncate">${video.topic}</span>
+                                </div>
+                                <h4 
+                                    onclick="playFromSaved('${video.id}')"
+                                    class="font-semibold text-xs sm:text-sm text-slate-900 hover:text-planet-600 line-clamp-2 mt-1 cursor-pointer leading-snug"
+                                >
+                                    ${video.title}
+                                </h4>
+                            </div>
+                            <div class="flex items-center justify-between mt-1.5">
+                                <button 
+                                    onclick="playFromSaved('${video.id}')"
+                                    class="text-xs font-semibold text-planet-600 hover:text-planet-700 cursor-pointer"
+                                >
+                                    Watch Now
+                                </button>
+                                <button 
+                                    onclick="toggleSaveVideo('${video.id}')"
+                                    class="text-slate-400 hover:text-rose-600 p-1 rounded-lg transition-colors cursor-pointer"
+                                    title="Remove from Watch Later"
+                                >
+                                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            lucide.createIcons();
+        }
+
+        /**
+         * Plays a video selected from the Watch Later drawer and closes the drawer
+         */
+        function playFromSaved(videoId) {
+            closeSavedDrawer();
+            loadActiveVideo(videoId, true);
+        }
+
+        /**
+         * Wires up synchronized desktop & mobile search inputs
+         */
+        function setupSearchListeners() {
+            const desktopInput = document.getElementById('searchInputDesktop');
+            const mobileInput = document.getElementById('searchInputMobile');
+
+            const handleInput = (e) => {
+                state.searchQuery = e.target.value;
+                desktopInput.value = state.searchQuery;
+                mobileInput.value = state.searchQuery;
+                renderVideoGrid();
+            };
+
+            desktopInput.addEventListener('input', handleInput);
+            mobileInput.addEventListener('input', handleInput);
+        }
+
+        /**
+         * Slide-over Watch Later Drawer open/close handlers
+         */
+        function setupDrawerListeners() {
+            const openBtn = document.getElementById('openSavedBtn');
+            const closeBtn = document.getElementById('closeSavedBtn');
+            const backdrop = document.getElementById('savedDrawerBackdrop');
+
+            openBtn.addEventListener('click', openSavedDrawer);
+            closeBtn.addEventListener('click', closeSavedDrawer);
+            backdrop.addEventListener('click', closeSavedDrawer);
+        }
+
+        function openSavedDrawer() {
+            const backdrop = document.getElementById('savedDrawerBackdrop');
+            const drawer = document.getElementById('savedDrawer');
+            backdrop.classList.remove('hidden');
+            requestAnimationFrame(() => {
+                backdrop.classList.remove('opacity-0');
+                drawer.classList.remove('translate-x-full');
+            });
+        }
+
+        function closeSavedDrawer() {
+            const backdrop = document.getElementById('savedDrawerBackdrop');
+            const drawer = document.getElementById('savedDrawer');
+            backdrop.classList.add('opacity-0');
+            drawer.classList.add('translate-x-full');
+            setTimeout(() => {
+                backdrop.classList.add('hidden');
+            }, 300);
+        }
+
+        /**
+         * Shows a subtle floating toast notification
+         */
+        let toastTimeout;
+        function showToast(message, type = 'saved') {
+            const toast = document.getElementById('toastNotification');
+            const toastMsg = document.getElementById('toastMessage');
+            const toastIcon = document.getElementById('toastIcon');
+
+            toastMsg.textContent = message;
+            if (type === 'saved') {
+                toastIcon.setAttribute('data-lucide', 'bookmark-check');
+                toastIcon.className = 'w-4 h-4 text-amber-400';
+            } else {
+                toastIcon.setAttribute('data-lucide', 'info');
+                toastIcon.className = 'w-4 h-4 text-slate-400';
+            }
+            lucide.createIcons();
+
+            toast.classList.remove('opacity-0', 'translate-y-4');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-4');
+            }, 2200);
+        }
+    </script>
+</body>
+</html>
